@@ -3,6 +3,7 @@ import { Gauge, Infinity as InfinityIcon, Lock, MonitorSmartphone, Plus, ShieldC
 import { memo, useEffect, useState } from 'react';
 import Converter from '../components/Converter.jsx';
 import ToolCard from '../components/ToolCard.jsx';
+import TourVideo from '../components/TourVideo.jsx';
 import { formatBytes } from '../lib/formats.js';
 import { useFormats } from '../lib/FormatsContext.jsx';
 import { TOOLS } from '../lib/tools.js';
@@ -74,6 +75,8 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <TourVideo />
 
       <section className="container" id="tools">
         <div className="section-head">
