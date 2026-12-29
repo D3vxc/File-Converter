@@ -14,8 +14,6 @@ services:
         value: "1"
       - key: LIGHT_CONCURRENCY
         value: "3"
-      - key: MAX_FILE_MB
-        value: "95" # Render sits behind Cloudflare, which caps uploads at 100 MB
       - key: FILE_TTL_MIN
         value: "30"
       # Requests arrive via Cloudflare and Render's load balancer: client, CF edge, LB.

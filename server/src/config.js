@@ -12,8 +12,9 @@ export const config = {
   // Where uploads and results live. Everything in here is temporary.
   dataDir: process.env.DATA_DIR || path.join(os.tmpdir(), 'file-converter'),
 
-  maxFileSize: num(process.env.MAX_FILE_MB, 500) * 1024 * 1024,
-  maxFilesPerRequest: num(process.env.MAX_FILES_PER_REQUEST, 30),
+  // Every limit below defaults to 0, which means no limit. Set the env var to add one back.
+  maxFileSize: num(process.env.MAX_FILE_MB, 0) * 1024 * 1024,
+  maxFilesPerRequest: num(process.env.MAX_FILES_PER_REQUEST, 0),
 
   // Files and job records are wiped after this long.
   fileTtlMs: num(process.env.FILE_TTL_MIN, 60) * 60 * 1000,
@@ -24,11 +25,11 @@ export const config = {
   heavyConcurrency: num(process.env.HEAVY_CONCURRENCY, Math.max(1, Math.floor(cpus / 2))),
   lightConcurrency: num(process.env.LIGHT_CONCURRENCY, Math.max(2, cpus * 2)),
 
-  // Fairness / abuse limits.
-  maxActiveJobsPerClient: num(process.env.MAX_ACTIVE_JOBS_PER_CLIENT, 40),
-  maxQueuedTotal: num(process.env.MAX_QUEUED_TOTAL, 5000),
-  uploadsPerWindow: num(process.env.UPLOADS_PER_10MIN, 300),
-  apiRequestsPerMinute: num(process.env.API_REQUESTS_PER_MIN, 900),
+  // Optional fairness / abuse limits (0 = off).
+  maxActiveJobsPerClient: num(process.env.MAX_ACTIVE_JOBS_PER_CLIENT, 0),
+  maxQueuedTotal: num(process.env.MAX_QUEUED_TOTAL, 0),
+  uploadsPerWindow: num(process.env.UPLOADS_PER_10MIN, 0),
+  apiRequestsPerMinute: num(process.env.API_REQUESTS_PER_MIN, 0),
 
   // Donation links shown in the UI. Set e.g. KOFI_USERNAME=yourname in the host's environment.
   kofiUrl: process.env.KOFI_URL || (process.env.KOFI_USERNAME ? `https://ko-fi.com/${process.env.KOFI_USERNAME}` : null),

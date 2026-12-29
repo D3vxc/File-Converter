@@ -41,7 +41,9 @@ export function uploadJob(endpoint, files, fields, onProgress) {
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(body);
       else {
-        const err = new Error(body.error || `Upload failed (${xhr.status})`);
+        // A 413 with no JSON body comes from the hosting proxy, not from Morph.
+        const fallback = xhr.status === 413 ? 'This upload is too large for the server to accept.' : `Upload failed (${xhr.status})`;
+        const err = new Error(body.error || fallback);
         err.retryAfter = Number(xhr.getResponseHeader('Retry-After')) || 0;
         err.status = xhr.status;
         reject(err);

@@ -119,30 +119,28 @@ export async function pdfToText(input, output) {
   await fs.writeFile(output, text.map((t) => `${t.trim()}\n`).join('\n\f\n'), 'utf8');
 }
 
-const MAX_RENDER_PAGES = 300;
-
 export async function pdfToImages({ input, outDir, baseName, to, options = {}, signal }) {
   const dpi = Math.min(300, Math.max(50, Number(options.dpi) || 150));
   const prefix = path.join(outDir, baseName);
   if (to === 'svg') {
     // One SVG per page (multi-page SVG files are not widely supported).
-    const n = Math.min(await pageCount(input, signal), MAX_RENDER_PAGES);
+    const n = await pageCount(input, signal);
     const width = String(n).length;
     for (let p = 1; p <= n; p++) {
       const file = `${prefix}-${String(p).padStart(width, '0')}.svg`;
       await run(tools.pdftocairo, ['-svg', '-f', String(p), '-l', String(p), input, file], { signal });
     }
   } else if (tools.pdftoppm) {
-    await run(tools.pdftoppm, [to === 'jpg' ? '-jpeg' : '-png', '-r', String(dpi), '-l', String(MAX_RENDER_PAGES), input, prefix], { signal });
+    await run(tools.pdftoppm, [to === 'jpg' ? '-jpeg' : '-png', '-r', String(dpi), input, prefix], { signal });
   } else {
     await run(tools.gs, [
       '-dNOPAUSE', '-dBATCH', '-dSAFER', '-dQUIET', `-sDEVICE=${to === 'jpg' ? 'jpeg' : 'png16m'}`,
-      `-r${dpi}`, `-dLastPage=${MAX_RENDER_PAGES}`, `-sOutputFile=${prefix}-%03d.${to}`, input,
+      `-r${dpi}`, `-sOutputFile=${prefix}-%03d.${to}`, input,
     ], { signal });
   }
   const files = (await fs.readdir(outDir))
     .filter((f) => f.startsWith(baseName) && /\.(png|jpe?g|svg)$/i.test(f))
-    .sort()
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((f) => path.join(outDir, f));
   return files;
 }

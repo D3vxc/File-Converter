@@ -22,7 +22,7 @@ const FEATURES = (mins) => [
 const FAQ = [
   ['Is it really free?', 'Yes. There are no paid plans, ads or sign-ups. The project runs on free hosting and open-source tools.'],
   ['What happens to my files?', ({ mins }) => `Files are processed and then deleted automatically after ${mins} minutes. You can also delete them right away by removing them from the list.`],
-  ['How big can my files be?', ({ size }) => `Up to ${size} per file.`],
+  ['How big can my files be?', ({ size }) => (size ? `Up to ${size} per file.` : 'There is no size limit and no limit on how many files you add.')],
   ['Why is my file in a queue?', 'When lots of people convert at once, jobs wait their turn fairly. Quick jobs (images, documents) use a separate lane so they are never stuck behind long videos.'],
 ];
 
@@ -51,7 +51,7 @@ const SwapWord = memo(function SwapWord() {
 export default function Home() {
   const { totalConversions, capabilities, limits = {} } = useFormats();
   const mins = limits.retentionMinutes || 60;
-  const size = limits.maxFileSize ? formatBytes(limits.maxFileSize) : '100 MB';
+  const size = limits.maxFileSize ? formatBytes(limits.maxFileSize) : null;
   const [open, setOpen] = useState(0);
 
   return (
@@ -70,7 +70,7 @@ export default function Home() {
           <Converter />
         </motion.div>
         <div className="stats" style={{ maxWidth: 860, marginInline: 'auto' }}>
-          {[[`${totalConversions || '390'}+`, 'conversions'], ['0', 'ads'], [mins >= 60 ? `${mins / 60} h` : `${mins} min`, 'auto-delete'], [size, 'per file']].map(([b, s]) => (
+          {[[`${totalConversions || '390'}+`, 'conversions'], ['0', 'ads'], [mins >= 60 ? `${mins / 60} h` : `${mins} min`, 'auto-delete'], [size || 'No', size ? 'per file' : 'size limit']].map(([b, s]) => (
             <div className="stat" key={s}><b>{b}</b><span>{s}</span></div>
           ))}
         </div>

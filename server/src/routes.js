@@ -31,11 +31,11 @@ const clientId = (req) => req.ip || 'unknown';
 
 // Reject before receiving bytes when the server or this client is saturated.
 function admission(req, res, next) {
-  if (totalWaiting() >= config.maxQueuedTotal) {
+  if (config.maxQueuedTotal && totalWaiting() >= config.maxQueuedTotal) {
     res.set('Retry-After', '30');
     return next(new HttpError(503, 'We are very busy right now. Please try again in a moment.'));
   }
-  if (activeJobsFor(clientId(req)) >= config.maxActiveJobsPerClient) {
+  if (config.maxActiveJobsPerClient && activeJobsFor(clientId(req)) >= config.maxActiveJobsPerClient) {
     res.set('Retry-After', '10');
     return next(new HttpError(429, 'You have many files converting already. Let some finish first.'));
   }
@@ -57,7 +57,12 @@ const upload = multer({
       cb(null, `${String(req.fileIndex).padStart(3, '0')}.${extOf(decodeName(file.originalname)) || 'bin'}`);
     },
   }),
-  limits: { fileSize: config.maxFileSize, files: config.maxFilesPerRequest, fields: 20, fieldSize: 1024 * 1024 },
+  limits: {
+    fileSize: config.maxFileSize || Infinity,
+    files: config.maxFilesPerRequest || Infinity,
+    fields: 20,
+    fieldSize: 1024 * 1024,
+  },
 });
 
 // Browsers send UTF-8 names but busboy decodes them as latin1.
@@ -124,7 +129,7 @@ router.post('/convert', admission, upload.array('file', 1), (req, res) => {
   res.status(202).json(publicJob(job));
 });
 
-router.post('/tools/:tool', admission, upload.array('file', config.maxFilesPerRequest), (req, res) => {
+router.post('/tools/:tool', admission, upload.array('file', config.maxFilesPerRequest || undefined), (req, res) => {
   const tool = TOOLS[req.params.tool];
   if (!tool) throw new HttpError(404, 'Unknown tool');
   const inputs = inputsOf(req);

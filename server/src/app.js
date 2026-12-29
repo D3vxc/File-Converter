@@ -46,8 +46,9 @@ export function createApp() {
     message: { error: 'You have uploaded a lot of files recently. Please wait a few minutes.' },
   });
 
-  app.use('/api', apiLimiter);
-  app.use(['/api/convert', '/api/tools'], uploadLimiter);
+  // A limit of 0 means no rate limit.
+  if (config.apiRequestsPerMinute) app.use('/api', apiLimiter);
+  if (config.uploadsPerWindow) app.use(['/api/convert', '/api/tools'], uploadLimiter);
   app.use('/api', routes);
 
   // Serve the built React app when it exists (single-container deploys).

@@ -14,7 +14,7 @@ Convert images, video, audio, documents, spreadsheets and archives. No ads, no s
 - **Fair queue**: each user gets turns in round-robin order, so one heavy uploader can't block anyone.
 - **Two lanes**: quick jobs (images, docs, data) never wait behind long video encodes.
 - **Remux fast path**: MP4 ↔ MKV ↔ MOV without re-encoding when nothing else changes.
-- Streaming uploads/downloads (no files held in memory), rate limits, automatic retry when busy, files deleted after the retention window.
+- Streaming uploads/downloads (no files held in memory), optional rate limits, automatic retry when busy, files deleted after the retention window.
 
 ## Stack
 
@@ -47,7 +47,10 @@ docker run -d --restart unless-stopped -p 80:8080 morph
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | 8080 | HTTP port |
-| `MAX_FILE_MB` | 500 | Max upload size |
+| `MAX_FILE_MB` | 0 (no limit) | Max upload size |
+| `MAX_FILES_PER_REQUEST` | 0 (no limit) | Max files in one merge / images-to-PDF upload |
+| `MAX_ACTIVE_JOBS_PER_CLIENT` | 0 (no limit) | Files one visitor can have converting at once |
+| `UPLOADS_PER_10MIN` / `API_REQUESTS_PER_MIN` | 0 (no limit) | Optional rate limits |
 | `FILE_TTL_MIN` | 60 | Files deleted after this many minutes |
 | `HEAVY_CONCURRENCY` | cores / 2 | Parallel video/office jobs |
 | `LIGHT_CONCURRENCY` | cores × 2 | Parallel image/doc/data jobs |
